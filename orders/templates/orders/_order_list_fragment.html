@@ -1,0 +1,80 @@
+
+
+
+<div class="orders-grid">
+{% for order in orders %}
+  <div class="order-card status-{{ order.status|lower|cut:'_' }}">
+    <div class="order-header">
+      <div class="order-info">
+        <div class="order-number">
+          📋 注文 #{{ order.id }}
+          <div class="status-badge">
+            {% if order.status == 'PENDING' %}
+              ⏳ {{ order.get_status_display }}
+            {% elif order.status == 'IN_PROGRESS' %}
+              👨‍🍳 {{ order.get_status_display }}
+            {% elif order.status == 'SERVED' %}
+              ✅ {{ order.get_status_display }}
+            {% elif order.status == 'PAID' %}
+              💰 {{ order.get_status_display }}
+            {% endif %}
+          </div>
+        </div>
+        <div class="order-time">
+          🕒 {{ order.created_at|date:"Y年m月d日 H:i" }}
+        </div>
+        <div class="customer-info">
+          <span>
+            🪑 テーブル: {% if order.table %}{{ order.table.number }}{% else %}{{ order.table_number|default:"-" }}{% endif %}
+          </span>
+          <span>
+            👤 お名前: {{ order.customer_name|default:"-" }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="order-actions">
+        <div class="total-amount">
+          💰 ¥{{ order.total_amount|floatformat:0 }}
+        </div>
+        <div class="action-buttons">
+          <a href="{% url 'orders:detail' order.id %}" class="action-button detail">
+            👁️ 詳細
+          </a>
+          {% if order.status != 'PAID' %}
+            <a href="{% url 'orders:update_status' order.id %}" class="action-button status">
+              ⏭️ 次へ
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="order-items">
+      <div class="items-title">
+        🍽️ 注文内容 ({{ order.items.count }}品)
+      </div>
+      <ul class="item-list">
+        {% for item in order.items.all %}
+          <li class="order-item">
+            <div class="item-info">
+              <span class="item-name">{{ item.menu_item.name }}</span>
+              <span class="item-quantity">× {{ item.quantity }}</span>
+            </div>
+            <div class="item-price">
+              <span class="unit-price">@¥{{ item.unit_price|floatformat:0 }}</span>
+              <span class="line-total">¥{{ item.line_total|floatformat:0 }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% empty %}
+  <div class="empty-orders">
+    <span class="empty-orders-icon">📋</span>
+    <div class="empty-orders-text">注文がありません</div>
+    <div class="empty-orders-subtitle">新しい注文をお待ちしています</div>
+  </div>
+{% endfor %}
+</div>

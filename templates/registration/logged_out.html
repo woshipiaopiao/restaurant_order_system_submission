@@ -1,0 +1,181 @@
+{% extends "shared/base.html" %}
+{% block title %}ログアウト完了 - Restaurant{% endblock %}
+{% block content %}
+
+<div class="logout-container">
+  <div class="logout-card">
+    <div class="logout-header">
+      <div class="logout-icon">
+        <span>👋</span>
+      </div>
+      <h1 class="logout-title">ログアウト完了</h1>
+      <p class="logout-subtitle">安全にログアウトしました</p>
+    </div>
+    
+    <div class="logout-message">
+      <p>ご利用ありがとうございました。</p>
+      <p>セッションが正常に終了されました。</p>
+    </div>
+    
+    <div class="logout-actions">
+      <a href="{% url 'login' %}" class="login-again-button">
+        🔐 再度ログイン
+      </a>
+      <a href="{% url 'home' %}" class="home-button">
+        🏠 ホームに戻る
+      </a>
+    </div>
+    
+    <div class="security-note">
+      🛡️ セキュリティのため、共用パソコンではブラウザを閉じることをお勧めします
+    </div>
+  </div>
+</div>
+
+<style>
+.logout-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  padding: 2rem 1rem;
+}
+
+.logout-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 3rem;
+  max-width: 500px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid #e0e7ff;
+}
+
+.logout-header {
+  margin-bottom: 2rem;
+}
+
+.logout-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.logout-title {
+  color: #1e293b;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.logout-subtitle {
+  color: #64748b;
+  font-size: 1.1rem;
+  margin-bottom: 0;
+}
+
+.logout-message {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border-left: 4px solid #10b981;
+}
+
+.logout-message p {
+  margin: 0.5rem 0;
+  color: #374151;
+}
+
+.logout-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.login-again-button, .home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.login-again-button {
+  background: #3b82f6;
+  color: white;
+  border: 2px solid #3b82f6;
+}
+
+.login-again-button:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.home-button {
+  background: transparent;
+  color: #6b7280;
+  border: 2px solid #d1d5db;
+}
+
+.home-button:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #374151;
+  transform: translateY(-1px);
+}
+
+.security-note {
+  background: #fefce8;
+  border: 1px solid #fde047;
+  border-radius: 6px;
+  padding: 1rem;
+  color: #a16207;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .logout-card {
+    padding: 2rem 1.5rem;
+    margin: 1rem;
+  }
+  
+  .logout-title {
+    font-size: 1.5rem;
+  }
+  
+  .logout-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .login-again-button, .home-button {
+    width: 100%;
+    max-width: 200px;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 3秒後に自動的にメッセージを表示
+  setTimeout(function() {
+    const message = document.querySelector('.logout-message');
+    if (message) {
+      message.style.animation = 'fadeIn 0.5s ease-in';
+    }
+  }, 500);
+});
+</script>
+
+{% endblock %}

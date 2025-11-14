@@ -1,0 +1,307 @@
+{% extends "shared/base.html" %}
+{% block title %}売上集計 - Restaurant{% endblock %}
+{% block content %}
+
+<div class="dashboard-header">
+  <h1 class="header-title">📊 売上ダッシュボード</h1>
+  <p class="header-subtitle">最近30日間の売上分析</p>
+</div>
+
+<div class="stats-cards" id="statsCards">
+  <div class="stat-card">
+    <span class="stat-icon">💰</span>
+    <div class="stat-value" id="totalRevenue">---</div>
+    <div class="stat-label">総売上</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">📦</span>
+    <div class="stat-value" id="totalOrders">---</div>
+    <div class="stat-label">注文数</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">🍽️</span>
+    <div class="stat-value" id="totalItems">---</div>
+    <div class="stat-label">商品販売数</div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">📈</span>
+    <div class="stat-value" id="avgOrder">---</div>
+    <div class="stat-label">平均注文額</div>
+  </div>
+</div>
+
+<div class="chart-container">
+  <h2 class="chart-title">
+    📈 日別売上グラフ
+  </h2>
+  <canvas id="salesChart" class="chart-canvas"></canvas>
+</div>
+
+<div class="rankings-grid">
+  <div class="ranking-card">
+    <h3 class="ranking-title">
+      🏆 人気メニューランキング
+    </h3>
+    <ol class="ranking-list" id="rankQty">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>データを読み込み中...</p>
+      </div>
+    </ol>
+  </div>
+  
+  <div class="ranking-card">
+    <h3 class="ranking-title">
+      💎 売上貢献ランキング
+    </h3>
+    <ol class="ranking-list" id="rankRev">
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>データを読み込み中...</p>
+      </div>
+    </ol>
+  </div>
+</div>
+
+<script>
+  let salesChart = null;
+  
+  async function loadChart() {
+    try {
+      console.log('売上データを読み込み中...');
+      const resp = await fetch("{% url 'dashboard:sales_data' %}");
+      
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+      }
+      
+      const payload = await resp.json();
+      console.log('売上データ:', payload);
+      
+      if (!payload.labels || !payload.data) {
+        throw new Error('データの形式が正しくありません');
+      }
+      
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      
+      // 既存のチャートを破棄
+      if (salesChart) {
+        salesChart.destroy();
+      }
+      
+      // Chart.jsが利用可能か確認
+      if (typeof Chart === 'undefined') {
+        throw new Error('Chart.jsが読み込まれていません');
+      }
+      
+      salesChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: payload.labels,
+          datasets: [{
+            label: '売上 (円)',
+            data: payload.data,
+            backgroundColor: 'rgba(0, 184, 148, 0.8)',
+            borderColor: 'rgba(0, 184, 148, 1)',
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                },
+                color: '#2d3748'
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(45, 55, 72, 0.9)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              borderColor: '#00b894',
+              borderWidth: 1,
+              cornerRadius: 8,
+              callbacks: {
+                label: function(context) {
+                  return '売上: ¥' + context.parsed.y.toLocaleString();
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.1)'
+              },
+              ticks: {
+                callback: function(value) {
+                  return '¥' + value.toLocaleString();
+                },
+                color: '#718096',
+                font: {
+                  size: 12
+                }
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                color: '#718096',
+                font: {
+                  size: 12
+                },
+                maxRotation: 45,
+                minRotation: 0
+              }
+            }
+          },
+          animation: {
+            duration: 1500,
+            easing: 'easeOutQuart'
+          }
+        }
+      });
+      
+      console.log('チャートの作成完了');
+      
+      // 統計データの更新
+      const totalRevenue = payload.data.reduce((sum, value) => sum + value, 0);
+      document.getElementById('totalRevenue').textContent = '¥' + totalRevenue.toLocaleString();
+      
+      // デバッグ情報の表示
+      if (payload.debug) {
+        console.log('デバッグ情報:', payload.debug);
+      }
+      
+    } catch (error) {
+      console.error('チャートの読み込みエラー:', error);
+      const chartContainer = document.querySelector('.chart-container');
+      chartContainer.innerHTML = `
+        <div class="empty-data">
+          <span class="empty-icon">⚠️</span>
+          <p>グラフの読み込みに失敗しました</p>
+          <small style="color: #666; margin-top: 10px; display: block;">エラー: ${error.message}</small>
+        </div>
+      `;
+    }
+  }
+  
+  async function loadRanking() {
+    try {
+      const resp = await fetch("{% url 'dashboard:sales_ranking' %}");
+      const data = await resp.json();
+      
+      const qtyContainer = document.getElementById('rankQty');
+      const revContainer = document.getElementById('rankRev');
+      
+      // 数量ランキング
+      if (data.top_qty && data.top_qty.length > 0) {
+        qtyContainer.innerHTML = '';
+        data.top_qty.forEach((row, i) => {
+          const li = document.createElement('li');
+          li.className = 'ranking-item';
+          
+          const position = i + 1;
+          const positionClass = position === 1 ? 'position-1' : position === 2 ? 'position-2' : position === 3 ? 'position-3' : 'position-other';
+          
+          li.innerHTML = `
+            <div class="ranking-position ${positionClass}">${position}</div>
+            <div class="item-info">
+              <div class="item-name">${row.name}</div>
+              <div class="item-value">${row.qty}個</div>
+            </div>
+          `;
+          qtyContainer.appendChild(li);
+        });
+      } else {
+        qtyContainer.innerHTML = '<div class="empty-data"><span class="empty-icon">🍽️</span><p>データがありません</p></div>';
+      }
+      
+      // 売上ランキング
+      if (data.top_revenue && data.top_revenue.length > 0) {
+        revContainer.innerHTML = '';
+        data.top_revenue.forEach((row, i) => {
+          const li = document.createElement('li');
+          li.className = 'ranking-item';
+          
+          const position = i + 1;
+          const positionClass = position === 1 ? 'position-1' : position === 2 ? 'position-2' : position === 3 ? 'position-3' : 'position-other';
+          
+          li.innerHTML = `
+            <div class="ranking-position ${positionClass}">${position}</div>
+            <div class="item-info">
+              <div class="item-name">${row.name}</div>
+              <div class="item-value">¥${Math.round(row.revenue).toLocaleString()}</div>
+            </div>
+          `;
+          revContainer.appendChild(li);
+        });
+      } else {
+        revContainer.innerHTML = '<div class="empty-data"><span class="empty-icon">💰</span><p>データがありません</p></div>';
+      }
+      
+      // 統計データの更新
+      if (data.stats) {
+        document.getElementById('totalOrders').textContent = data.stats.total_orders || '0';
+        document.getElementById('totalItems').textContent = data.stats.total_items || '0';
+        document.getElementById('avgOrder').textContent = data.stats.avg_order ? '¥' + Math.round(data.stats.avg_order).toLocaleString() : '¥0';
+        
+        // 売上も更新（ランキングから）
+        const totalRevenueFromStats = data.stats.total_revenue || 0;
+        if (totalRevenueFromStats > 0) {
+          document.getElementById('totalRevenue').textContent = '¥' + totalRevenueFromStats.toLocaleString();
+        }
+      }
+      
+    } catch (error) {
+      console.error('ランキングの読み込みエラー:', error);
+      document.getElementById('rankQty').innerHTML = '<div class="empty-data"><span class="empty-icon">⚠️</span><p>データの読み込みに失敗しました</p></div>';
+      document.getElementById('rankRev').innerHTML = '<div class="empty-data"><span class="empty-icon">⚠️</span><p>データの読み込みに失敗しました</p></div>';
+    }
+  }
+  
+  // データ読み込み
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('ダッシュボードを初期化中...');
+    
+    // Chart.jsの読み込み完了を待つ
+    if (typeof Chart !== 'undefined') {
+      console.log('Chart.js読み込み完了');
+      loadChart();
+    } else {
+      console.error('Chart.jsが読み込まれていません');
+      setTimeout(() => {
+        if (typeof Chart !== 'undefined') {
+          loadChart();
+        } else {
+          document.querySelector('.chart-container').innerHTML = '<div class="empty-data"><span class="empty-icon">⚠️</span><p>Chart.jsの読み込みに失敗しました</p></div>';
+        }
+      }, 2000);
+    }
+    
+    loadRanking();
+    
+    // 5分ごとに自動更新
+    setInterval(() => {
+      console.log('データを自動更新中...');
+      if (typeof Chart !== 'undefined') {
+        loadChart();
+      }
+      loadRanking();
+    }, 300000);
+  });
+</script>
+
+{% endblock %}

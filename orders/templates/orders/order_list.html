@@ -1,0 +1,97 @@
+{% extends "shared/base.html" %}
+{% block title %}注文一覧（リアルタイム） - Restaurant{% endblock %}
+{% block content %}
+
+
+<div class="orders-header">
+  <h1 class="header-title">📋 注文一覧</h1>
+  <p class="header-subtitle">リアルタイムで注文状況を確認できます</p>
+  <div class="realtime-indicator">
+    <span class="status-dot"></span>
+    自動更新中
+  </div>
+</div>
+
+<div class="quick-actions">
+  <a href="{% url 'orders:create' %}" class="action-button create">
+    🛒 新しい注文を作成
+  </a>
+  <a href="{% url 'menu:list' %}" class="action-button">
+    🍽️ メニューを見る
+  </a>
+  <a href="{% url 'dashboard:sales' %}" class="action-button">
+    📊 売上を確認
+  </a>
+</div>
+
+<div class="orders-container">
+  <div id="orders-panel"
+       hx-get="{% url 'orders:list_fragment' %}"
+       hx-trigger="load"
+       hx-target="#orders-panel"
+       hx-swap="innerHTML">
+    <div class="loading-spinner">
+      <div class="spinner"></div>
+      <p>注文データを読み込み中...</p>
+    </div>
+  </div>
+</div>
+
+<div id="connection-status" class="connection-status">
+  🔗 WebSocket接続中
+</div>
+
+<script>
+  // WebSocketで「更新通知」を受け取ったらフラグメントを再取得
+  (function(){
+    const statusEl = document.getElementById('connection-status');
+    
+    const proto = (location.protocol === "https:") ? "wss" : "ws";
+    const ws = new WebSocket(proto + "://" + location.host + "/ws/orders/");
+    
+    ws.onopen = () => {
+      console.log('WebSocket接続が確立されました');
+      statusEl.textContent = '🟢 リアルタイム更新中';
+      statusEl.className = 'connection-status connected';
+      setTimeout(() => {
+        statusEl.style.display = 'none';
+      }, 3000);
+    };
+    
+    ws.onmessage = (e) => {
+      try{
+        const data = JSON.parse(e.data);
+        if (data.type === "orders_updated") {
+          console.log('注文が更新されました');
+          htmx.ajax('GET', "{% url 'orders:list_fragment' %}", {target:'#orders-panel'});
+          
+          // 更新通知を表示
+          statusEl.textContent = '🔄 注文が更新されました';
+          statusEl.className = 'connection-status connected';
+          statusEl.style.display = 'block';
+          setTimeout(() => {
+            statusEl.style.display = 'none';
+          }, 2000);
+        }
+      }catch(err){
+        console.error('WebSocketメッセージの解析エラー:', err);
+      }
+    };
+    
+    ws.onclose = () => {
+      console.log('WebSocket接続が切断されました');
+      statusEl.textContent = '🔴 接続が切断されました';
+      statusEl.className = 'connection-status disconnected';
+      statusEl.style.display = 'block';
+    };
+    
+    ws.onerror = (error) => {
+      console.error('WebSocketエラー:', error);
+      statusEl.textContent = '⚠️ 接続エラー';
+      statusEl.className = 'connection-status disconnected';
+      statusEl.style.display = 'block';
+    };
+  })();
+</script>
+
+{% endblock %}

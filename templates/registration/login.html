@@ -1,0 +1,128 @@
+{% extends "shared/base.html" %}
+{% block title %}ログイン - Restaurant{% endblock %}
+{% block content %}
+
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-icon">
+        <span>🔐</span>
+      </div>
+      <h1 class="login-title">ようこそ</h1>
+      <p class="login-subtitle">レストラン注文システムにログイン</p>
+    </div>
+    
+    {% if form.errors or form.non_field_errors %}
+      <div class="error-messages">
+        {% if form.non_field_errors %}
+          {{ form.non_field_errors }}
+        {% else %}
+          ログイン情報を確認してください
+        {% endif %}
+      </div>
+    {% endif %}
+    
+    <form method="post">
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label class="form-label" for="{{ form.username.id_for_label }}">
+          👤 {{ form.username.label }}
+        </label>
+        <div class="field-wrapper">
+          <span class="field-icon">👤</span>
+          <input 
+            type="text" 
+            name="{{ form.username.name }}" 
+            id="{{ form.username.id_for_label }}"
+            class="form-input"
+            placeholder="ユーザー名を入力"
+            {% if form.username.value %}value="{{ form.username.value }}"{% endif %}
+            required
+            autocomplete="username"
+          >
+        </div>
+        {% if form.username.errors %}
+          <div class="error-text">
+            {{ form.username.errors }}
+          </div>
+        {% endif %}
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label" for="{{ form.password.id_for_label }}">
+          🔒 {{ form.password.label }}
+        </label>
+        <div class="field-wrapper">
+          <span class="field-icon">🔒</span>
+          <input 
+            type="password" 
+            name="{{ form.password.name }}" 
+            id="{{ form.password.id_for_label }}"
+            class="form-input"
+            placeholder="パスワードを入力"
+            required
+            autocomplete="current-password"
+          >
+        </div>
+        {% if form.password.errors %}
+          <div class="error-text">
+            {{ form.password.errors }}
+          </div>
+        {% endif %}
+      </div>
+      
+      <button type="submit" class="login-button">
+        🚀 ログイン
+      </button>
+    </form>
+    
+    <div class="demo-credentials">
+      <div class="demo-title">💡 デモ用アカウント</div>
+      <div>ユーザー名: admin / パスワード: admin</div>
+    </div>
+    
+    <div class="security-note">
+      🛡️ このシステムは安全に保護されています
+    </div>
+    
+    <div class="login-footer">
+      <a href="{% url 'home' %}" class="back-link">
+        ← ホームに戻る
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // ユーザー名フィールドにフォーカス
+    const usernameField = document.querySelector('input[name="username"]');
+    if (usernameField && !usernameField.value) {
+      usernameField.focus();
+    }
+    
+    // Enterキーでのフォーム送信
+    document.querySelectorAll('.form-input').forEach(input => {
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const form = this.closest('form');
+          form.submit();
+        }
+      });
+    });
+    
+    // ローディング状態の管理
+    const form = document.querySelector('form');
+    const button = document.querySelector('.login-button');
+    
+    form.addEventListener('submit', function() {
+      button.innerHTML = '🔄 ログイン中...';
+      button.disabled = true;
+      button.style.opacity = '0.7';
+    });
+  });
+</script>
+
+{% endblock %}

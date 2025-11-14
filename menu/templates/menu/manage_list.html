@@ -1,0 +1,111 @@
+{% extends "shared/base.html" %}
+{% block title %}メニュー管理 - Restaurant{% endblock %}
+{% block content %}
+
+<div class="manage-header">
+  <h1>⚙️ メニュー管理</h1>
+  <p>メニューアイテムの追加・編集・管理を行います</p>
+</div>
+
+<div class="actions-bar">
+  <a href="{% url 'menu:create' %}" class="add-button">
+    ➕ 新しいメニューを追加
+  </a>
+  
+  <div class="stats-info">
+    <div class="stat-item">
+      <span>📊</span>
+      <span>合計: {{ items.count }}品</span>
+    </div>
+    <div class="stat-item">
+      <span>✅</span>
+      <span>販売中: {% for item in items %}{% if item.is_active %}1{% endif %}{% empty %}0{% endfor %}品</span>
+    </div>
+  </div>
+</div>
+
+<div class="menu-table-container">
+  {% if items %}
+    <table class="menu-table">
+      <thead>
+        <tr>
+          <th>🍽️ 商品名</th>
+          <th>💰 アレルゲン</th>
+          <th>💰 価格</th>
+          <th>📂 カテゴリ</th>
+          <th>📦 在庫</th>
+          <th>🔄 状態</th>
+          <th>⚙️ 操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <div class="menu-name">{{ item.name }}</div>
+            {% if item.allergen %}
+            <div>{{ item.allergen }}</div>
+            {% else %}
+              <span>記入なし</span>
+            {% endif %}
+            {% if item.description %}
+              <div class="menu-description">{{ item.description|truncatechars:50 }}</div>
+            {% endif %}
+            {% if item.inventory %}
+              <div class="inventory-info">
+                📦 在庫:
+                {% if item.inventory.quantity > 10 %}
+                  <span class="stock-indicator stock-ok">{{ item.inventory.quantity }}個</span>
+                {% elif item.inventory.quantity > 0 %}
+                  <span class="stock-indicator stock-low">{{ item.inventory.quantity }}個</span>
+                {% else %}
+                  <span class="stock-indicator stock-out">在庫切れ</span>
+                {% endif %}
+              </div>
+            {% endif %}
+          </td>
+          <td>
+            <div class="price-display">¥{{ item.price|floatformat:0 }}</div>
+          </td>
+          <td>
+            {% if item.subcategory %}
+              <div class="category-tag">{{ item.subcategory.name }}</div>
+            {% else %}
+              <span class="uncategorized-text">未分類</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.inventory %}
+              <div class="price-display">
+                {{ item.inventory.quantity }}
+              </div>
+            {% else %}
+              <span class="price-unset">未設定</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.is_active %}
+              <div class="status-badge status-active">販売中</div>
+            {% else %}
+              <div class="status-badge status-inactive">停止中</div>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'menu:edit' item.id %}" class="edit-button">
+              ✏️ 編集
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">🍽️</span>
+      <div class="empty-title">メニューがありません</div>
+      <div class="empty-subtitle">最初のメニューアイテムを追加しましょう</div>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

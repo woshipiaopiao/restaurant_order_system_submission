@@ -1,0 +1,119 @@
+{% extends "shared/base.html" %}
+{% block title %}ホーム - Restaurant Order System{% endblock %}
+{% block content %}
+
+<!-- メッセージ表示 -->
+{% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+      <div class="message message-{{ message.tags }}">
+        <span class="message-icon">
+          {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+        </span>
+        <span class="message-text">{{ message }}</span>
+        <button class="message-close" onclick="this.parentElement.style.display='none'">×</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="hero-section">
+  <h1 class="hero-title">🍽️ Restaurant Order System</h1>
+  <p class="hero-subtitle">美味しいお料理と最高のサービスをお届けします</p>
+</div>
+
+<div class="welcome-section">
+  {% if request.user.is_authenticated %}
+    <div class="user-status">
+      👤 ようこそ、{{ request.user.username }} さん！すべての機能をご利用いただけます。
+    </div>
+  {% else %}
+    <div class="login-prompt">
+      🔐 一部の機能はログインが必要です。<a href="{% url 'login' %}" class="login-link">こちらからログイン</a>してください。
+    </div>
+  {% endif %}
+</div>
+
+<div class="features-grid">
+  <div class="feature-card menu">
+    <span class="feature-icon">🍽️</span>
+    <h2 class="feature-title">メニュー一覧</h2>
+    <p class="feature-description">
+      当店自慢の美味しいお料理をご覧いただけます。豊富なメニューから、お好みの一品をお選びください。
+    </p>
+    <a href="{% url 'menu:list' %}" class="feature-link">
+      メニューを見る →
+    </a>
+  </div>
+  
+  <div class="feature-card orders">
+    <span class="feature-icon">🛒</span>
+    <h2 class="feature-title">注文作成</h2>
+    <p class="feature-description">
+      簡単な操作でご注文いただけます。テーブル番号とお客様情報を入力して、お好きなメニューをお選びください。
+    </p>
+    <a href="{% url 'orders:create' %}" class="feature-link">
+      注文する →
+    </a>
+  </div>
+  
+  <div class="feature-card orders">
+    <span class="feature-icon">📋</span>
+    <h2 class="feature-title">注文一覧</h2>
+    <p class="feature-description">
+      リアルタイムで注文状況を確認できます。調理状況や提供状況が一目でわかります。
+    </p>
+    <a href="{% url 'orders:list' %}" class="feature-link">
+      注文状況を見る →
+    </a>
+  </div>
+  
+  <div class="feature-card dashboard">
+    <span class="feature-icon">📊</span>
+    <h2 class="feature-title">売上集計</h2>
+    <p class="feature-description">
+      日別の売上グラフや人気メニューランキングを確認できます。経営状況を把握できます。
+    </p>
+    <a href="{% url 'dashboard:sales' %}" class="feature-link">
+      売上を見る →
+    </a>
+  </div>
+  
+  <div class="feature-card manage">
+    <span class="feature-icon">⚙️</span>
+    <h2 class="feature-title">メニュー管理</h2>
+    <p class="feature-description">
+      新しいメニューの追加や既存メニューの編集、在庫管理を行うことができます。
+    </p>
+    <a href="{% url 'menu:manage' %}" class="feature-link">
+      メニュー管理 →
+    </a>
+  </div>
+</div>
+
+<div class="stats-section">
+  <h2 class="stats-title">🎯 システムの特徴</h2>
+  <p class="stats-description">
+    このレストラン注文システムは、お客様により良いサービスを提供するために開発されました。<br>
+    直感的な操作で簡単にご注文いただけ、リアルタイムで注文状況を確認できます。<br>
+    店舗スタッフの皆様も効率的に業務を行っていただけます。
+  </p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // メッセージを5秒後に自動で非表示にする
+  const messages = document.querySelectorAll('.message');
+  messages.forEach(function(message) {
+    setTimeout(function() {
+      message.style.opacity = '0';
+      message.style.transform = 'translateX(100%)';
+      setTimeout(function() {
+        message.remove();
+      }, 300);
+    }, 5000);
+  });
+});
+</script>
+
+{% endblock %}

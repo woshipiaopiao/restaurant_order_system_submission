@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Restaurant{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/restaurant.css' %}">
+</head>
+<body>
+  <nav class="container-fluid">
+    <ul>
+      <li><a href="{% url 'home' %}" class="forest-title"><strong>月夜の森</strong></a></li>
+    </ul>
+    <ul class="nav-right">
+      <li><a href="{% url 'menu:list' %}">メニュー</a></li>
+      <li><a href="{% url 'orders:create' %}">注文作成</a></li>
+      <li><a href="{% url 'orders:list' %}">注文一覧</a></li>
+      <li><a href="{% url 'dashboard:sales' %}">売上集計</a></li>
+      <li><a href="{% url 'menu:manage' %}">メニュー登録</a></li>
+      {% if request.user.is_authenticated %}
+        <li>ようこそ、{{ request.user.username }} さん</li>
+        <li>
+          <form method="post" action="{% url 'custom_logout' %}" style="display: inline;" onsubmit="return confirmLogout()">
+            {% csrf_token %}
+            <button type="submit" style="background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit;">
+              ログアウト
+            </button>
+          </form>
+        </li>
+      {% else %}
+        <li><a href="{% url 'login' %}">ログイン</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  
+  <script>
+  function confirmLogout() {
+    return confirm('ログアウトしますか？\n現在の作業内容は保存されます。');
+  }
+  </script>
+</body>
+</html>

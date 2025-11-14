@@ -1,0 +1,228 @@
+{% extends "shared/base.html" %}
+{% block title %}メニュー一覧 - Restaurant{% endblock %}
+{% block content %}
+
+<div class="menu-header">
+  <h1>🍽️ メニュー一覧</h1>
+  <p>美味しいお料理をお選びください</p>
+</div>
+
+<!-- カテゴリフィルター -->
+<div class="category-filter-section">
+  <div class="category-tabs">
+    <button class="category-tab active" data-category="all">すべて</button>
+    {% for category in categories %}
+      <button class="category-tab" data-category="{{ category.id }}">{{ category.name }}</button>
+    {% endfor %}
+  </div>
+  
+  <!-- サブカテゴリフィルター -->
+  <div class="subcategory-filter" id="subcategory-filter">
+    <div class="subcategory-tabs" id="subcategory-tabs">
+      <!-- JavaScriptで動的に更新される -->
+    </div>
+  </div>
+</div>
+
+<!-- メニューグリッド -->
+<div class="menu-grid" id="menu-grid">
+  {% for item in items %}
+    <article class="menu-card" 
+             data-category="{% if item.subcategory.category %}{{ item.subcategory.category.id }}{% else %}none{% endif %}" 
+             data-subcategory="{% if item.subcategory %}{{ item.subcategory.id }}{% else %}none{% endif %}">
+      
+      <!-- カテゴリタグ（画像の上） -->
+      {% if item.subcategory %}
+      <div class="category-tag-top">
+        <div class="category-tag">{{ item.subcategory.name }}</div>
+      </div>
+      {% endif %}
+      
+      <!-- メニューカードの下部（画像とコンテンツ） -->
+      <div class="menu-card-content">
+        <!-- メニュー画像 -->
+        <div class="menu-image">
+          {% if item.photo %}
+            <img src="{{ item.photo.url }}" alt="{{ item.name }}">
+          {% else %}
+            <div class="no-image-placeholder">
+              <span>🍽️</span>
+              <p>画像なし</p>
+            </div>
+          {% endif %}
+        </div>
+        
+        <!-- メニュー情報とアクション -->
+        <div class="menu-content">
+        <div class="menu-info">
+          <div class="menu-item-name">{{ item.name }}</div>
+          
+          <div class="menu-description">
+            {% if item.description %}
+              {{ item.description }}
+            {% else %}
+              美味しい一品です。ぜひお試しください。
+            {% endif %}
+          </div>
+          
+          <!-- アレルゲン情報 -->
+          {% if item.allergen %}
+          <div class="allergen-info">
+            <span class="allergen-label">⚠️ アレルゲン:</span>
+            <span class="allergen-text">{{ item.allergen }}</span>
+          </div>
+          {% endif %}
+        </div>
+        
+        <div class="price-section">
+          <div class="price">¥{{ item.price|floatformat:0 }}</div>
+          
+          <div class="stock-info">
+            {% if item.inventory %}
+              {% if item.inventory.quantity|default:0 > 0 %}
+                <div class="stock-badge stock-available">残り {{ item.inventory.quantity }}</div>
+                <a href="{% url 'orders:create' %}?item={{ item.id }}" class="order-button">注文する</a>
+              {% else %}
+                <div class="stock-badge stock-unavailable">在庫なし</div>
+                <div class="order-disabled">注文不可</div>
+              {% endif %}
+            {% else %}
+              <div class="stock-badge stock-unset">在庫未設定</div>
+              <div class="order-disabled">注文不可</div>
+            {% endif %}
+          </div>
+        </div>
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty-menu">
+      メニューがまだ登録されていません。<br>
+      <a href="{% url 'menu:manage' %}" class="menu-manage-link">メニュー管理</a>から追加してください。
+    </div>
+  {% endfor %}
+</div>
+
+{% if items %}
+<div class="center-section">
+  <a href="{% url 'orders:create' %}" class="order-button-large">
+    🛒 注文画面へ進む
+  </a>
+</div>
+{% endif %}
+
+<script>
+// サブカテゴリのデータ
+const subcategoriesData = {
+  {% for category in categories %}
+    {{ category.id }}: [
+      {% for subcategory in subcategories %}
+        {% if subcategory.category.id == category.id %}
+          {id: {{ subcategory.id }}, name: "{{ subcategory.name }}"},
+        {% endif %}
+      {% endfor %}
+    ],
+  {% endfor %}
+};
+
+// カテゴリフィルタリング
+document.addEventListener('DOMContentLoaded', function() {
+  const categoryTabs = document.querySelectorAll('.category-tab');
+  const menuCards = document.querySelectorAll('.menu-card');
+  const subcategoryFilter = document.getElementById('subcategory-filter');
+  const subcategoryTabs = document.getElementById('subcategory-tabs');
+
+  categoryTabs.forEach(tab => {
+    tab.addEventListener('click', function() {
+      // アクティブなタブを更新
+      categoryTabs.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+
+      const selectedCategory = this.dataset.category;
+      
+      // サブカテゴリフィルターを更新
+      updateSubcategoryFilter(selectedCategory);
+      
+      // メニューをフィルタリング
+      filterMenuItems(selectedCategory, 'all');
+    });
+  });
+
+  function updateSubcategoryFilter(categoryId) {
+    subcategoryTabs.innerHTML = '';
+    
+    if (categoryId === 'all') {
+      subcategoryFilter.style.display = 'none';
+      return;
+    }
+    
+    subcategoryFilter.style.display = 'block';
+    
+    // 「すべて」ボタンを追加
+    const allButton = document.createElement('button');
+    allButton.className = 'subcategory-tab active';
+    allButton.dataset.subcategory = 'all';
+    allButton.textContent = 'すべて';
+    subcategoryTabs.appendChild(allButton);
+    
+    // サブカテゴリボタンを追加
+    if (subcategoriesData[categoryId]) {
+      subcategoriesData[categoryId].forEach(sub => {
+        const button = document.createElement('button');
+        button.className = 'subcategory-tab';
+        button.dataset.subcategory = sub.id;
+        button.textContent = sub.name;
+        subcategoryTabs.appendChild(button);
+      });
+    }
+    
+    // サブカテゴリタブのイベントリスナーを追加
+    const newSubcategoryTabs = subcategoryTabs.querySelectorAll('.subcategory-tab');
+    newSubcategoryTabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        newSubcategoryTabs.forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        
+        const selectedSubcategory = this.dataset.subcategory;
+        filterMenuItems(categoryId, selectedSubcategory);
+      });
+    });
+  }
+
+  function filterMenuItems(categoryId, subcategoryId) {
+    menuCards.forEach(card => {
+      const cardCategory = card.dataset.category;
+      const cardSubcategory = card.dataset.subcategory;
+      
+      let showCard = false;
+      
+      if (categoryId === 'all') {
+        showCard = true;
+      } else if (subcategoryId === 'all') {
+        showCard = (cardCategory === categoryId);
+      } else {
+        showCard = (cardCategory === categoryId && cardSubcategory === subcategoryId);
+      }
+      
+      if (showCard) {
+        card.style.display = 'flex';
+        setTimeout(() => {
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, 50);
+      } else {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          card.style.display = 'none';
+        }, 300);
+      }
+    });
+  }
+
+  // 初期状態でサブカテゴリフィルターを非表示
+  subcategoryFilter.style.display = 'none';
+});
+</script>
+
+{% endblock %}

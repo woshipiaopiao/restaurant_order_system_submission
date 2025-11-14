@@ -1,0 +1,118 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ title }} - Restaurant{% endblock %}
+{% block content %}
+
+<div class="form-header">
+  <h1 class="header-title">
+    {% if 'edit' in request.resolver_match.url_name %}
+      ✏️ {{ title }}
+    {% else %}
+      ➕ {{ title }}
+    {% endif %}
+  </h1>
+</div>
+
+<div class="form-container">
+  <form method="post">
+    {% csrf_token %}
+    
+    {% for field in form %}
+      <div class="form-group">
+        <label class="form-label" for="{{ field.id_for_label }}">
+          {% if field.name == 'name' %}🍽️{% endif %}
+          {% if field.name == 'allergen' %}📝{% endif %}
+          {% if field.name == 'description' %}📝{% endif %}
+          {% if field.name == 'price' %}💰{% endif %}
+          {% if field.name == 'category' %}📂{% endif %}
+          {% if field.name == 'is_active' %}🔄{% endif %}
+          {{ field.label }}
+          {% if field.field.required %}
+            <span class="required-indicator">*</span>
+          {% endif %}
+        </label>
+        
+        {% if field.name == 'is_active' %}
+          <div class="form-checkbox-group">
+            {{ field }}
+            <label for="{{ field.id_for_label }}" class="checkbox-label">
+              販売を開始する
+            </label>
+          </div>
+        {% elif field.name == 'description' %}
+          {{ field }}
+          <div class="form-help-text">メニューの詳細な説明を入力してください（任意）</div>
+        {% elif field.name == 'price' %}
+          <div class="field-wrapper">
+            <span class="field-icon">¥</span>
+            {{ field }}
+          </div>
+          <div class="form-help-text">価格を円単位で入力してください</div>
+        {% elif field.name == 'category' %}
+          {{ field }}
+          <div class="form-help-text">メニューのカテゴリを選択してください</div>
+        {% else %}
+          {{ field }}
+          {% if field.name == 'name' %}
+            <div class="form-help-text">メニューの名前を入力してください</div>
+          {% endif %}
+        {% endif %}
+        
+        {% if field.errors %}
+          <div class="error-text">
+            {{ field.errors }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    
+    <div class="form-actions">
+      <button type="submit" class="save-button">
+        💾 保存する
+      </button>
+      <a href="{% url 'menu:manage' %}" class="cancel-button">
+        ← 戻る
+      </a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // フォームの入力改善
+  document.addEventListener('DOMContentLoaded', function() {
+    // 価格フィールドの数値のみ入力許可
+    const priceField = document.querySelector('input[name="price"]');
+    if (priceField) {
+      priceField.addEventListener('input', function(e) {
+        // 数値と小数点のみ許可
+        this.value = this.value.replace(/[^0-9.]/g, '');
+      });
+    }
+    
+    // 名前フィールドのフォーカス
+    const nameField = document.querySelector('input[name="name"]');
+    if (nameField && !nameField.value) {
+      nameField.focus();
+    }
+    
+    // フォーム送信前の確認
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+      const nameValue = document.querySelector('input[name="name"]').value.trim();
+      const priceValue = document.querySelector('input[name="price"]').value.trim();
+      
+      if (!nameValue) {
+        alert('メニュー名を入力してください。');
+        e.preventDefault();
+        return;
+      }
+      
+      if (!priceValue || parseFloat(priceValue) <= 0) {
+        alert('正しい価格を入力してください。');
+        e.preventDefault();
+        return;
+      }
+    });
+  });
+</script>
+
+{% endblock %}

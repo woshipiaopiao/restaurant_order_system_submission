@@ -1,0 +1,132 @@
+{% extends "shared/base.html" %}
+{% block title %}注文作成 - Restaurant{% endblock %}
+{% block content %}
+
+
+<div class="order-header">
+  <h1>🛒 注文作成</h1>
+  <p>お食事のご注文をお受けします</p>
+</div>
+
+<form method="post" class="order-form">
+  {% csrf_token %}
+  
+  <!-- お客様情報セクション -->
+  <div class="form-section">
+    <h2 class="section-title">
+      👤 お客様情報
+    </h2>
+    <div class="customer-info">
+      <div class="form-group">
+        <label class="form-label">テーブル（登録済み）</label>
+        {{ form.table }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">テーブルNo.（自由入力）</label>
+        {{ form.table_number }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">お名前</label>
+        {{ form.customer_name }}
+      </div>
+      <div class="form-group form-group-full">
+        <label class="form-label">ご要望・メモ</label>
+        {{ form.note }}
+      </div>
+    </div>
+  </div>
+  
+  <!-- メニュー選択セクション -->
+  <div class="form-section">
+    <h2 class="section-title">
+      🍽️ メニュー選択
+    </h2>
+    <div class="menu-items-grid">
+      {% for field in form %}
+        {% if "qty_" in field.name %}
+          <div class="menu-item-card">
+            <div class="menu-item-name">
+              {% with field.label as label %}
+                {% if "（在庫:" in label %}
+                  {{ label|cut:"（在庫:"|cut:"）"|cut:"0"|cut:"1"|cut:"2"|cut:"3"|cut:"4"|cut:"5"|cut:"6"|cut:"7"|cut:"8"|cut:"9" }}
+                {% else %}
+                  {{ label }}
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="menu-item-stock">
+              {% with field.label as label %}
+                {% if "在庫:" in label %}
+                  {% if "在庫:0" in label %}
+                    <span class="stock-warning">⚠️ 在庫なし</span>
+                  {% else %}
+                    <span class="stock-ok">✅ {{ label|cut:"（"|cut:"）" }}</span>
+                  {% endif %}
+                {% else %}
+                  <span class="stock-warning">❓ 在庫未設定</span>
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="quantity-controls">
+              <span class="quantity-label">数量:</span>
+              {{ field }}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  
+  <!-- 送信ボタンセクション -->
+  <div class="submit-section">
+    <button type="submit" class="submit-button">
+      🍽️ 注文を確定する
+    </button>
+    <a href="{% url 'menu:list' %}" class="back-link">
+      ← メニューに戻る
+    </a>
+  </div>
+  
+  <!-- エラーメッセージ -->
+  {% if form.non_field_errors %}
+    <div class="error-messages">
+      <strong>⚠️ エラーが発生しました:</strong>
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+</form>
+
+<script>
+  // 数量入力の改善
+  document.querySelectorAll('.quantity-input').forEach(input => {
+    input.addEventListener('change', function() {
+      if (this.value < 0) this.value = 0;
+      if (this.value > 99) this.value = 99;
+    });
+    
+    // フォーカス時に全選択
+    input.addEventListener('focus', function() {
+      this.select();
+    });
+  });
+  
+  // フォーム送信前の確認
+  document.querySelector('form').addEventListener('submit', function(e) {
+    const quantities = document.querySelectorAll('.quantity-input');
+    let hasItems = false;
+    
+    quantities.forEach(input => {
+      if (parseInt(input.value) > 0) {
+        hasItems = true;
+      }
+    });
+    
+    if (!hasItems) {
+      e.preventDefault();
+      alert('🛒 少なくとも1つの商品を選択してください。');
+      return false;
+    }
+  });
+</script>
+
+{% endblock %}

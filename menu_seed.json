@@ -1,0 +1,119 @@
+[
+  {
+    "model": "menu.menucategory",
+    "pk": 1,
+    "fields": {
+      "name": "Food"
+    }
+  },
+  {
+    "model": "menu.menucategory",
+    "pk": 2,
+    "fields": {
+      "name": "Drink"
+    }
+  },
+  {
+    "model": "menu.menuitem",
+    "pk": 1,
+    "fields": {
+      "name": "Margherita Pizza",
+      "description": "Classic pizza with tomato & basil",
+      "price": "900.00",
+      "category": 1,
+      "is_active": true
+    }
+  },
+  {
+    "model": "menu.menuitem",
+    "pk": 2,
+    "fields": {
+      "name": "Caesar Salad",
+      "description": "",
+      "price": "700.00",
+      "category": 1,
+      "is_active": true
+    }
+  },
+  {
+    "model": "menu.menuitem",
+    "pk": 3,
+    "fields": {
+      "name": "Iced Coffee",
+      "description": "",
+      "price": "350.00",
+      "category": 2,
+      "is_active": true
+    }
+  },
+  {
+    "model": "menu.menuitem",
+    "pk": 4,
+    "fields": {
+      "name": "Orange Juice",
+      "description": "",
+      "price": "400.00",
+      "category": 2,
+      "is_active": true
+    }
+  },
+  {
+    "model": "orders.table",
+    "pk": 1,
+    "fields": {
+      "number": "T-1",
+      "capacity": 2,
+      "status": "AVAILABLE"
+    }
+  },
+  {
+    "model": "orders.table",
+    "pk": 2,
+    "fields": {
+      "number": "T-2",
+      "capacity": 4,
+      "status": "AVAILABLE"
+    }
+  },
+  {
+    "model": "orders.table",
+    "pk": 3,
+    "fields": {
+      "number": "T-3",
+      "capacity": 4,
+      "status": "RESERVED"
+    }
+  },
+  {
+    "model": "menu.inventory",
+    "pk": 1,
+    "fields": {
+      "item": 1,
+      "quantity": 8
+    }
+  },
+  {
+    "model": "menu.inventory",
+    "pk": 2,
+    "fields": {
+      "item": 2,
+      "quantity": 5
+    }
+  },
+  {
+    "model": "menu.inventory",
+    "pk": 3,
+    "fields": {
+      "item": 3,
+      "quantity": 20
+    }
+  },
+  {
+    "model": "menu.inventory",
+    "pk": 4,
+    "fields": {
+      "item": 4,
+      "quantity": 16
+    }
+  }
+]
