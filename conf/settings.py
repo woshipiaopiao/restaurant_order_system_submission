@@ -1,11 +1,42 @@
 import os
 from pathlib import Path
+import environ # ----←追加
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-secret-key-change-me")
 DEBUG = True
-ALLOWED_HOSTS = ["*"]
+# ALLOWED_HOSTS = ["*"]
+
+# ----▼追加
+# DJANGO_ENV 環境変数で .env ファイルを切り替え
+# デフォルトは 'dev' => サーバーにアップ時は、'prod'
+DJANGO_ENV = os.getenv('DJANGO_ENV', 'dev')  
+
+env_file = f'.env.{DJANGO_ENV}'  # 例: .env.dev または .env.prod
+env_path = os.path.join(BASE_DIR, env_file)
+
+if not os.path.exists(env_path):
+    raise FileNotFoundError(
+        f"{env_file} が見つかりません。DJANGO_ENV={DJANGO_ENV} の設定を確認してください。")
+
+env = environ.Env()
+env.read_env(env_path)
+
+SECRET_KEY = env('SECRET_KEY')
+DEBUG = env.bool('DEBUG', default=False)
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+
+SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=False)
+SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE', default=False)
+CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE', default=False)
+SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
+    'SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
+SECURE_HSTS_PRELOAD = env.bool('SECURE_HSTS_PRELOAD', default=False)
+
+# ----▲追加
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -128,3 +159,11 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'error',
 }
+
+# ---▼追加
+# 変更・追加
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
+
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 

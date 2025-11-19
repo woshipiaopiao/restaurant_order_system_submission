@@ -5,7 +5,7 @@ __pycache__/
 *.pyd
 
 # Django関連
-db.sqlite3
+# db.sqlite3
 *.log
 *.pot
 *.py[cod]
